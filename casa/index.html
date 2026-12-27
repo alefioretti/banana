@@ -105,7 +105,7 @@ details[open] summary::after{content:" −"}
       <button data-n="day" aria-pressed="true">Giorno</button><button data-n="night" aria-pressed="false">Sera</button>
     </div>
     <p class="hint" id="hintTxt"></p>
-    <p class="hint"><b>Versione 44</b> · veletta TV (B) a un solo gradino, applique TV libere dal vaso</p>
+    <p class="hint"><b>Versione 45</b> · veletta TV (B) abbassata a 225 cm</p>
     <div class="row">
       <button class="btn primary" id="bMeasure" aria-pressed="false">Misura distanza</button>
       <button class="btn" id="bUndo">Annulla ultima</button>
@@ -538,7 +538,8 @@ function buildDecor(W, tvC, c2) {
   const rb = new THREE.Mesh(new THREE.CylinderGeometry(120, 120, 1, 96), M.rugBorder); rb.position.set(rcx, .7, rcz); rb.receiveShadow = true; world.add(rb);
   const ri = new THREE.Mesh(new THREE.CylinderGeometry(113, 113, 1, 96), M.rug); ri.position.set(rcx, 1.3, rcz); ri.receiveShadow = true; world.add(ri);
   // right shelves (x 30..125 at 212 / 150 / 105)
-  vase(48, 215, W - 12, 22, 6, M.ceramic); vase(62, 215, W - 12, 14, 5, M.stoneware); pottedPlant(100, 215, W - 12, .9);
+  lightPart('A', () => { vase(48, 215, W - 12, 22, 6, M.ceramic); vase(62, 215, W - 12, 14, 5, M.stoneware); pottedPlant(100, 215, W - 12, .9); });
+  lightPart('B', () => { vase(48, 215, W - 12, 7, 5, M.ceramic); bookStack(70, 215, W - 20, 2); });
   bookRow(36, 153, W - 21, 9, 3); pottedPlant(84, 153, W - 12, .8, true);
   for (const [cx, h] of [[38, 12], [45, 8]]) { const cnd = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, h, 16), M.pot); cnd.position.set(cx, 108 + h / 2, W - 12); world.add(cnd); }
   bookStack(52, 108, W - 20, 3); 
@@ -570,7 +571,7 @@ function buildTVWall() {
   for (let i = 0; i < 5; i++) box(3, 20 + (i % 3) * 3, 16, M.books[i], c2 + 6 + i * 3.4, 105 + 2.5, W - 22);
   blockers.push({ x0: c2, x1: 397, z0: W - d, z1: W });
   };
-  lightPart('A', () => cols(260)); lightPart('B', () => cols(250));
+  lightPart('A', () => cols(260)); lightPart('B', () => cols(225));
   // floating TV unit in oak, with a beige open cube at the west end
   const u0 = 38, u1 = c2 - 2, ud = 40, uy = 25, uh = 40;
   box(u1 - u0 - 45, uh, ud, M.oak, u0 + 45, uy, W - ud, { ...o, block: true });
@@ -2211,10 +2212,11 @@ function veloSpot(x, z, y, wallZ) { // recessed spot in the bulkhead + a soft co
   const n0 = NIGHT.show.length; recessedSpot(x, z, y); for (const m of NIGHT.show.splice(n0)) { m.visible = night; MOOD.push(m); }
   ambWash(x, y - 65, wallZ, 0, -1, 56, 130, .42);
 }
-function velo(wallZ) { // single-step bulkhead along the whole TV wall: 30 deep, down to 250
+const VB = 225; // bottom of the TV-wall bulkhead (B)
+function velo(wallZ) { // single-step bulkhead along the whole TV wall: 30 deep, down to VB
   const W = TVW;
-  box(397, 40, 30, M.ceil, 0, 250, W - 30, { cast: false });
-  for (const x of [40, 119, 199, 278, 357]) veloSpot(x, W - 15, 250, wallZ);
+  box(397, H - VB, 30, M.ceil, 0, VB, W - 30, { cast: false });
+  for (const x of [40, 119, 199, 278, 357]) veloSpot(x, W - 15, VB, wallZ);
 }
 const TVG = {}, TVB = {}; let tvAlt = 'attuale';
 function inGroup(key, fn) { // build into its own group (box() & co. add to `world`), keep its walking blockers apart
@@ -2282,18 +2284,18 @@ function livingNiches(W, spans, Hn = 260) { // open niches 40 wide x 28 deep x 2
     box(b - a - 4, 2, D - 1.5, MTV.lino, a + 2, Hn - 2, W - D);                             // linen top
     box(b - a - 8, .6, .8, MTV.led, a + 4, Hn - 2.6, W - D + 2, { cast: false });           // LED strip under the top
     const g = new THREE.Mesh(new THREE.PlaneGeometry(b - a - 4, 200), MTV.ledGlow); g.position.set((a + b) / 2, Hn - 100, W - 1.6); g.scale.y = .9; world.add(g);
-    for (const y of [70, 120, 170, 220]) box(b - a - 4, 2, D - 1.5, MTV.lino, a + 2, y - 1, W - D);   // linen shelves, 2 cm
+    for (const y of [70, 120, 170, 220].filter(y => y < Hn - 20)) box(b - a - 4, 2, D - 1.5, MTV.lino, a + 2, y - 1, W - D);   // linen shelves, 2 cm
     blockers.push({ x0: a, x1: b, z0: W - D, z1: W });
     const cx = (a + b) / 2, zc = W - 13;
     // styled like the current TV wall: book rows, sage vases, small black frames with art, plants
     const frame = (x, y, w, h, k) => { box(w, h, 1.6, M.black, x, y, W - 6, { cast: false }); box(w - 3, h - 3, .4, ART[k % ART.length], x + 1.5, y + 1.5, W - 6.3, { cast: false }); };
     if (i === 0) {
-      pottedPlant(cx, 221, zc, .7, true);
+      if (Hn > 240) pottedPlant(cx, 221, zc, .7, true);
       frame(a + 5, 171, 18, 24, 1); vase(cx + 11, 171, zc + 3, 14, 4, M.sage);
       bookRow(a + 4, 121, W - 20, 7, 1); vase(b - 7, 121, zc + 3, 10, 3.5, M.ceramic);
       bookStack(a + 5, 71, W - 20, 3); vase(cx + 8, 80, zc, 16, 5, M.sage);
     } else {
-      bookRow(a + 4, 221, W - 20, 6, 3); vase(b - 7, 221, zc + 3, 12, 4, M.sage);
+      if (Hn > 240) { bookRow(a + 4, 221, W - 20, 6, 3); vase(b - 7, 221, zc + 3, 12, 4, M.sage); }
       vase(cx - 6, 171, zc, 20, 5.5, M.sage); vase(cx + 9, 171, zc + 2, 12, 4, M.ceramic);
       frame(a + 4, 121, 16, 22, 2); pottedPlant(cx + 9, 121, zc, .55);
       bookRow(a + 4, 71, W - 20, 5, 4); bookStack(cx + 1, 71, W - 20, 2);
@@ -2313,7 +2315,7 @@ function tvLiving(niches = false) { // 380 x 46 x 260: full-height oak boiserie 
     }
   };
   lightPart('A', () => { shell(260); for (const dx of [-60, 60]) appliqueUp(cx + dx, 235, W - 4); });
-  lightPart('B', () => { shell(250); velo(W - 4.6); });
+  lightPart('B', () => { shell(225); velo(W - 4.6); });
   box(uw, 36, 46, MTV.lino, ux, 18, W - 46, { r: .6, seg: 2, block: true });
   ambStrip(uw - 6, .5, 1.2, ux + 3, 17.4, W - 41);                                   // mood LED under the unit (evening)
   glowPlane(cx, .4, W - 36, uw + 30, 90, -Math.PI / 2, 0, .5); ambWash(cx, 9, W - 4.6, 0, -1, uw, 18, .4);
@@ -2687,7 +2689,7 @@ function frame(now) {
   tvs.querySelectorAll('button').forEach(b => b.onclick = () => pickTV(b.dataset.t));
   window.__tv = pickTV;
   const tls = document.getElementById('tvlSeg'), tlh = document.getElementById('tvlHint');
-  const TLH = { A: 'A · due applique in gesso sopra la TV, luce verso il soffitto.', B: 'B · veletta in cartongesso, profonda 30 cm, fondo a 250 cm, con 5 faretti a incasso sulla parete TV.' };
+  const TLH = { A: 'A · due applique in gesso sopra la TV, luce verso il soffitto.', B: 'B · veletta in cartongesso, profonda 30 cm, fondo a 225 cm, con 5 faretti a incasso sulla parete TV.' };
   const pickTVL = k => { tls.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === k)); setTVLight(k); tlh.textContent = TLH[tvLight]; };
   tls.querySelectorAll('button').forEach(b => b.onclick = () => pickTVL(b.dataset.v));
   window.__tvl = pickTVL;
