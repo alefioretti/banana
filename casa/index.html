@@ -105,7 +105,7 @@ details[open] summary::after{content:" −"}
       <button data-n="day" aria-pressed="true">Giorno</button><button data-n="night" aria-pressed="false">Sera</button>
     </div>
     <p class="hint" id="hintTxt"></p>
-    <p class="hint"><b>Versione 46</b> · veletta TV (B) più sottile: 25 cm, fondo a 265</p>
+    <p class="hint"><b>Versione 47</b> · veletta TV (B) a fascia sottile: 20 cm, fondo a 270</p>
     <div class="row">
       <button class="btn primary" id="bMeasure" aria-pressed="false">Misura distanza</button>
       <button class="btn" id="bUndo">Annulla ultima</button>
@@ -2211,7 +2211,7 @@ function veloSpot(x, z, y, wallZ) { // recessed spot in the bulkhead + a soft co
   const n0 = NIGHT.show.length; recessedSpot(x, z, y); for (const m of NIGHT.show.splice(n0)) { m.visible = night; MOOD.push(m); }
   ambWash(x, y - 65, wallZ, 0, -1, 56, 130, .42);
 }
-const VB = 265; // bottom of the TV-wall bulkhead (B): 25 cm high, columns/boiserie (260) fit under it
+const VB = 270; // bottom of the TV-wall bulkhead (B): 20 cm high, columns/boiserie (260) fit under it
 function velo(wallZ) { // single-step bulkhead along the whole TV wall: 30 deep, down to VB
   const W = TVW;
   box(397, H - VB, 30, M.ceil, 0, VB, W - 30, { cast: false });
@@ -2688,7 +2688,7 @@ function frame(now) {
   tvs.querySelectorAll('button').forEach(b => b.onclick = () => pickTV(b.dataset.t));
   window.__tv = pickTV;
   const tls = document.getElementById('tvlSeg'), tlh = document.getElementById('tvlHint');
-  const TLH = { A: 'A · due applique in gesso sopra la TV, luce verso il soffitto.', B: 'B · veletta in cartongesso, profonda 30 cm, alta 25 cm (fondo a 265 cm), con 5 faretti a incasso sulla parete TV.' };
+  const TLH = { A: 'A · due applique in gesso sopra la TV, luce verso il soffitto.', B: 'B · veletta in cartongesso, profonda 30 cm, alta 20 cm (fondo a 270 cm), con 5 faretti a incasso sulla parete TV.' };
   const pickTVL = k => { tls.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === k)); setTVLight(k); tlh.textContent = TLH[tvLight]; };
   tls.querySelectorAll('button').forEach(b => b.onclick = () => pickTVL(b.dataset.v));
   window.__tvl = pickTVL;
