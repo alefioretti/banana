@@ -1,0 +1,218 @@
+<title>Visita della camera</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: full-bleed panorama; floor-plan card top-left; viewpoint strip along the bottom */
+:root{
+  --bg:#1a130e; --card:rgba(251,248,244,.94); --fg:#2a1d14; --muted:#7a6a5c; --line:#ddd2c6;
+  --accent:#4a2c18; --accent-fg:#fbf8f4; --plan-wall:#2a1d14; --plan-floor:#efe4d4; --plan-furn:#cdbfae; --plan-brown:#352013; --cone:rgba(196,112,52,.35);
+  --font-ui:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif; --font-num:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --card:rgba(33,24,18,.92); --fg:#f2e9df; --muted:#ad9c8c; --line:#3a2c22; --accent:#d9b48f; --accent-fg:#1d140e;
+  --plan-wall:#f2e9df; --plan-floor:#3a2c20; --plan-furn:#8c7d6b; --plan-brown:#a0714c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --card:rgba(33,24,18,.92); --fg:#f2e9df; --muted:#ad9c8c; --line:#3a2c22; --accent:#d9b48f; --accent-fg:#1d140e;
+  --plan-wall:#f2e9df; --plan-floor:#3a2c20; --plan-furn:#8c7d6b; --plan-brown:#a0714c; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-ui);overflow:hidden}
+#view{position:fixed;inset:0;touch-action:none;cursor:grab}
+#view:active{cursor:grabbing}
+#view canvas{display:block;width:100%;height:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.25);backdrop-filter:blur(6px)}
+.map{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));padding:10px 12px 12px;width:230px}
+.map h1{font-size:14px;margin:0;font-weight:700}
+.map p{margin:2px 0 8px;font-size:11.5px;color:var(--muted)}
+.map svg{display:block;width:100%;height:auto}
+.arr{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 8px;background:rgba(127,110,95,.15);padding:3px;border-radius:8px}
+.arr button{font:700 12px var(--font-ui);border:0;border-radius:6px;padding:6px 4px;cursor:pointer;background:transparent;color:var(--fg);line-height:1.15}
+.arr button small{display:block;font-weight:500;font-size:10.5px;color:var(--muted)}
+.arr button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.arr button[aria-pressed="true"] small{color:var(--accent-fg);opacity:.8}
+.arr button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.map .pt{cursor:pointer}
+.map .pt circle{fill:var(--card);stroke:var(--accent);stroke-width:4}
+.map .pt.on circle{fill:var(--accent)}
+.map .pt:focus-visible circle{stroke-width:8}
+.map .lbl{font:600 15px var(--font-ui);fill:var(--muted)}
+.strip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  display:flex;gap:8px;padding:8px;max-width:calc(100% - 24px);overflow-x:auto}
+.strip button{flex:0 0 auto;width:150px;border:2px solid transparent;border-radius:8px;padding:0;overflow:hidden;background:none;cursor:pointer;color:var(--fg);text-align:left}
+.strip button[aria-pressed="true"]{border-color:var(--accent)}
+.strip button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.strip img{display:block;width:100%;aspect-ratio:21/9;object-fit:cover}
+.strip span{display:block;font:600 11.5px var(--font-ui);padding:5px 6px}
+.hint{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));
+  padding:8px 12px;font-size:12px;max-width:260px;line-height:1.4}
+.hint b{font-family:var(--font-num);font-weight:500}
+.loading{position:fixed;inset:0;display:grid;place-items:center;color:#f2e9df;font-size:13px;pointer-events:none}
+@media (max-width:640px){
+  .arr button small{display:none}
+  .map{width:150px;padding:8px} .map p{display:none} .map h1{font-size:12.5px;margin-bottom:6px}
+  .hint{display:none}
+  .strip button{width:112px}
+}
+</style>
+
+<div id="view"></div>
+<div class="loading" id="loading">Caricamento della foto…</div>
+
+<section class="map card" aria-label="Piantina">
+  <h1>Camera da letto</h1>
+  <p>397 × 370 cm · tocca un punto per cambiare visuale</p>
+  <div class="arr" role="group" aria-label="Arredo">
+    <button id="arrA" aria-pressed="true">Arredo A<small>specchio</small></button>
+    <button id="arrB" aria-pressed="false">Arredo B<small>panca</small></button>
+  </div>
+  <svg id="plan" viewBox="-20 -74 437 464" role="img" aria-label="Piantina con i punti di vista"></svg>
+</section>
+
+<div class="hint card" id="hint">Trascina per guardare a sinistra e a destra. Rotellina o pizzico per lo zoom. Direzione: <b id="dir">centro</b><br>Trascina in su per guardare il pavimento.</div>
+
+<nav class="strip card" id="strip" aria-label="Punti di vista"></nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+// Room in cm, plan coordinates: x from far wall (0) to window wall (397); z from bed wall (0) to wardrobe wall (370).
+const L = 397, W = 370;
+const VIEWS = [
+  { id: 'finestra', name: 'Dalla finestra', x: L - 35, z: 219, tx: 0, tz: 150 },
+  { id: 'letto', name: 'Dai piedi del letto', x: 239, z: 300, tx: 219, tz: 0 },
+  { id: 'armadio', name: "Dall'angolo armadio", x: L - 30, z: 290, tx: 0, tz: 40 },
+  { id: 'fondo', name: 'Dal fondo verso la finestra', x: 45, z: 268, tx: L, tz: 120 }
+];
+const VT = Math.tan(25 * Math.PI / 180), VB = VT - (1536 / 2752) * Math.PI; // cylinder covers 25° up to ~52° down
+const UP = Math.atan(VT), DOWN = -Math.atan(VB), VMAX = (UP + DOWN) / 2;
+
+// ---------- three.js cylinder viewer
+const host = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.outputEncoding = THREE.sRGBEncoding;
+host.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1a130e);
+const camera = new THREE.PerspectiveCamera(60, 1, .01, 10);
+const geo = new THREE.CylinderGeometry(1, 1, VT - VB, 128, 1, true, -Math.PI / 2, Math.PI);
+const mat = new THREE.MeshBasicMaterial({ side: THREE.BackSide });
+const cyl = new THREE.Mesh(geo, mat); cyl.position.y = (VT + VB) / 2; scene.add(cyl);
+const loader = new THREE.TextureLoader(); const cache = {};
+let yaw = 0, pitch = 0, vfov = 58, cur = null, ARR = location.hash === '#arredo-b' ? 'B' : 'A';
+const key = id => (ARR === 'B' ? 'B_' : '') + id;
+const DEG = Math.PI / 180;
+
+function limits() {
+  const aspect = camera.aspect;
+  const minH = 46; // keep at least this horizontal view on tall phone screens
+  const vNeed = 2 * Math.atan(Math.tan(minH * DEG / 2) / aspect) / DEG;
+  vfov = Math.min(vfov, Math.max(2 * VMAX / DEG - 2, vNeed)); if (vfov < vNeed) vfov = vNeed;
+  let hf = 2 * Math.atan(Math.tan(vfov * DEG / 2) * aspect) / DEG;
+  if (hf > 170) { vfov = 2 * Math.atan(Math.tan(85 * DEG) / aspect) / DEG; hf = 170; }
+  const ymax = (90 - hf / 2) * DEG; yaw = Math.max(-ymax, Math.min(ymax, yaw));
+  const half = vfov * DEG / 2, hi = UP - half, lo = -(DOWN - half);
+  pitch = hi < lo ? (hi + lo) / 2 : Math.max(lo, Math.min(hi, pitch));
+}
+function apply() {
+  limits(); camera.fov = vfov; camera.updateProjectionMatrix();
+  camera.rotation.set(pitch, Math.PI + yaw, 0, 'YXZ'); // camera looks down -z by default; turn it to face +z (panorama centre)
+  updateCone();
+}
+function load(v, keepView) {
+  cur = v; document.getElementById('loading').hidden = false;
+  document.querySelectorAll('#strip button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === v.id));
+  document.querySelectorAll('#plan .pt').forEach(p => p.classList.toggle('on', p.dataset.id === v.id));
+  const done = t => { mat.map = t; mat.needsUpdate = true; document.getElementById('loading').hidden = true; };
+  const k = key(v.id);
+  if (cache[k]) done(cache[k]);
+  else loader.load('pano/' + k + '.jpg', t => {
+    t.encoding = THREE.sRGBEncoding; t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1; // seen from inside: flip
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.minFilter = THREE.LinearMipmapLinearFilter;
+    cache[k] = t; done(t);
+  }, undefined, () => { document.getElementById('loading').textContent = 'La foto non si è caricata. Ricarica la pagina.'; });
+  if (!keepView) { yaw = 0; pitch = -10 * DEG; vfov = 62; } apply();
+}
+
+// ---------- floor plan
+const svg = document.getElementById('plan'); const NS = 'http://www.w3.org/2000/svg';
+const Y = z => W - z; // north (wardrobe) at the top
+function el(tag, attrs, parent = svg) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
+el('rect', { x: 0, y: 0, width: L, height: W, fill: 'var(--plan-floor)' });
+el('rect', { x: 120, y: Y(370), width: L - 120, height: 60, fill: 'var(--plan-furn)' });       // wardrobe (ends 120 cm before the far wall)
+el('rect', { x: 134, y: Y(210), width: 170, height: 210, fill: 'var(--plan-brown)', rx: 4 });     // bed
+el('rect', { x: 138, y: Y(200), width: 162, height: 60, fill: 'var(--plan-floor)', opacity: .9, rx: 3 }); // pillows zone
+const gA = el('g', {}), gB = el('g', {});
+el('rect', { x: 78, y: Y(40), width: 50, height: 40, fill: 'var(--plan-furn)' }, gA);            // A: nightstands
+el('rect', { x: 310, y: Y(40), width: 50, height: 40, fill: 'var(--plan-furn)' }, gA);
+el('rect', { x: 0, y: Y(170), width: 40, height: 130, fill: 'var(--plan-furn)' }, gA);          // A: staggered cabinet
+el('rect', { x: 0, y: Y(30), width: 6, height: 30, fill: 'var(--plan-brown)' }, gA);            // A: strip
+el('rect', { x: 0, y: Y(42), width: 128, height: 42, fill: 'var(--plan-furn)' }, gB);           // B: L-shaped bench
+el('rect', { x: 0, y: Y(110), width: 42, height: 68, fill: 'var(--plan-furn)' }, gB);
+el('rect', { x: 310, y: Y(40), width: 55, height: 40, fill: 'var(--plan-furn)' }, gB);          // B: two-drawer nightstand
+el('rect', { x: 6, y: Y(220), width: 32, height: 100, fill: 'none', stroke: 'var(--plan-wall)', 'stroke-width': 3 }, gB); // B: clothes valet
+el('rect', { x: 0, y: Y(300), width: 45, height: 60, fill: 'var(--plan-furn)' }, gB);           // B: tall chest
+el('rect', { x: 0, y: -54, width: 120, height: 54, fill: 'var(--plan-floor)' });                // entrance recess
+el('path', { d: `M120,0 L${L},0 L${L},${W} L0,${W} L0,-54 L120,-54 Z`, fill: 'none', stroke: 'var(--plan-wall)', 'stroke-width': 8, 'stroke-linejoin': 'miter' });
+el('line', { x1: 120, y1: -54, x2: 120, y2: 0, stroke: 'var(--plan-wall)', 'stroke-width': 8 });
+el('rect', { x: 19, y: -58, width: 82, height: 8, fill: 'var(--accent)' });                       // door
+const ld = el('text', { x: 60, y: -18, class: 'lbl', 'text-anchor': 'middle' }); ld.textContent = 'porta';
+el('rect', { x: L - 6, y: Y(279), width: 12, height: 120, fill: 'var(--plan-floor)' });         // window gap
+el('line', { x1: L, y1: Y(279), x2: L, y2: Y(159), stroke: 'var(--accent)', 'stroke-width': 3 });
+const lt = el('text', { x: L - 12, y: Y(159) + 22, class: 'lbl', 'text-anchor': 'end' }); lt.textContent = 'finestra';
+const cone = el('path', { fill: 'var(--cone)' });
+function setArr(a) {
+  ARR = a; gA.style.display = a === 'A' ? '' : 'none'; gB.style.display = a === 'B' ? '' : 'none';
+  document.getElementById('arrA').setAttribute('aria-pressed', a === 'A'); document.getElementById('arrB').setAttribute('aria-pressed', a === 'B');
+  document.querySelectorAll('#strip img').forEach(img => { img.src = 'pano/' + key(img.dataset.id) + '_mini.jpg'; });
+  if (cur) load(cur, true);
+}
+document.getElementById('arrA').onclick = () => setArr('A'); document.getElementById('arrB').onclick = () => setArr('B');
+for (const v of VIEWS) {
+  const g = el('g', { class: 'pt', 'data-id': v.id, tabindex: 0, role: 'button', 'aria-label': v.name });
+  el('circle', { cx: v.x, cy: Y(v.z), r: 12 }, g);
+  g.addEventListener('click', () => load(v));
+  g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); load(v); } });
+}
+function updateCone() {
+  if (!cur) return;
+  let dx = cur.tx - cur.x, dy = -(cur.tz - cur.z); const n = Math.hypot(dx, dy); dx /= n; dy /= n;
+  const a = -yaw; // positive = looking to the right
+  const rx = dx * Math.cos(a) - dy * Math.sin(a), ry = dx * Math.sin(a) + dy * Math.cos(a);
+  const hf = 2 * Math.atan(Math.tan(vfov * DEG / 2) * camera.aspect) / 2, R = 150;
+  const p = [[0, 0]];
+  for (let i = -6; i <= 6; i++) { const t = hf * i / 6; p.push([R * (rx * Math.cos(t) - ry * Math.sin(t)), R * (rx * Math.sin(t) + ry * Math.cos(t))]); }
+  cone.setAttribute('d', 'M' + p.map(([px, py]) => `${(cur.x + px).toFixed(1)},${(Y(cur.z) + py).toFixed(1)}`).join('L') + 'Z');
+  const deg = Math.round(a / DEG);
+  document.getElementById('dir').textContent = Math.abs(deg) < 5 ? 'centro' : (deg > 0 ? `${deg}° a destra` : `${-deg}° a sinistra`);
+}
+
+// ---------- strip
+const strip = document.getElementById('strip');
+for (const v of VIEWS) {
+  const b = document.createElement('button'); b.dataset.id = v.id; b.setAttribute('aria-pressed', 'false');
+  b.innerHTML = `<img data-id="${v.id}" src="pano/${key(v.id)}_mini.jpg" alt=""><span>${v.name}</span>`; b.onclick = () => load(v); strip.appendChild(b);
+}
+
+// ---------- input
+const ptrs = new Map(); let pinch = 0;
+host.addEventListener('pointerdown', e => { host.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); } });
+host.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) vfov = Math.max(28, Math.min(80, vfov * pinch / d)); pinch = d; apply(); return; }
+  const k = vfov * DEG / host.clientHeight;
+  yaw += dx * k; pitch += dy * k; apply();
+});
+const end = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0; };
+host.addEventListener('pointerup', end); host.addEventListener('pointercancel', end);
+host.addEventListener('wheel', e => { e.preventDefault(); vfov = Math.max(28, Math.min(80, vfov + e.deltaY * .03)); apply(); }, { passive: false });
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') { yaw += 4 * DEG; apply(); } else if (e.key === 'ArrowRight') { yaw -= 4 * DEG; apply(); }
+  else if (e.key === 'ArrowUp') { pitch += 3 * DEG; apply(); } else if (e.key === 'ArrowDown') { pitch -= 3 * DEG; apply(); }
+});
+
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; apply(); }
+addEventListener('resize', resize);
+(function loop() { renderer.render(scene, camera); requestAnimationFrame(loop); })();
+resize(); setArr(ARR); load(VIEWS[0]);
+})();
+</script>

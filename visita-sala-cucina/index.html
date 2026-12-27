@@ -1,0 +1,152 @@
+<title>Visita sala e cucina</title>
+<meta name="claude:search" content="A photorealistic visit of an open-plan kitchen and living room: eight photos taken from different spots, chosen from a small floor plan or by swiping. Each spot shows a daytime and an evening version with the lamps on. It works like a home staging gallery or a virtual tour with a map.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe9e1,#1a1613);--panel:light-dark(#fbf8f4,#25201c);--ink:light-dark(#221c17,#f1ebe4);--soft:light-dark(#6d6258,#b3a89d);--line:light-dark(#d9cfc3,#3d352e);--oak:#c08a52;--sage:#7e8b64;--acc:light-dark(#8a5a2b,#e2a868)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1360px;margin:0 auto;padding-block:clamp(14px,2.5vw,28px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:16px}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
+header p{margin:6px 0 0;color:var(--soft);max-width:60ch}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{font:600 15px Manrope,system-ui,sans-serif;color:var(--ink);background:none;border:0;border-radius:999px;min-height:44px;padding:0 20px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:disabled{opacity:.45;cursor:default}
+button:focus-visible,.dot:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 18px 40px -24px rgba(0,0,0,.5)}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;aspect-ratio:16/9;position:relative}
+.slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .5s}
+.slide img.sera{opacity:0}
+body.sera .slide img.sera{opacity:1}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(20,16,13,.55);color:#fff;font-size:22px;cursor:pointer;display:grid;place-items:center}
+.nav.prev{left:12px}.nav.next{right:12px}
+.cap{position:absolute;left:12px;bottom:12px;background:rgba(20,16,13,.6);color:#fff;border-radius:10px;padding:8px 12px;font-size:14px;max-width:calc(100% - 24px)}
+.cap b{font-size:16px}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+aside h2{font-size:15px;margin:0 0 8px;font-weight:800}
+svg.plan{width:100%;height:auto;display:block}
+.room{fill:light-dark(#fff,#2f2924);stroke:var(--ink);stroke-width:4}
+.f{fill:light-dark(#e2d6c6,#4a4037);stroke:none}
+.oak{fill:var(--oak);opacity:.8}
+.sage{fill:var(--sage)}
+.lbl{font:600 26px Manrope,sans-serif;fill:var(--soft)}
+.dot{cursor:pointer}
+.dot circle{fill:var(--panel);stroke:var(--ink);stroke-width:5}
+.dot text{font:800 30px Manrope,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.dot .cone{fill:var(--acc);opacity:0}
+.dot.on circle{fill:var(--acc);stroke:var(--acc)}
+.dot.on text{fill:#fff}
+.dot.on .cone{opacity:.28}
+.list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:2px}
+.list button{width:100%;text-align:left;font:15px Manrope,sans-serif;color:var(--ink);background:none;border:0;border-radius:8px;min-height:40px;padding:6px 10px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.list button span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);font-weight:800;font-size:13px;flex:none}
+.list button[aria-current=true]{background:light-dark(#efe4d6,#3a3129)}
+.list button[aria-current=true] span{background:var(--acc);border-color:var(--acc);color:#fff}
+.note{font-size:13px;color:var(--soft);margin:14px 0 0}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}aside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.list{margin:0}}
+@media(max-width:560px){aside{grid-template-columns:minmax(0,1fr)}.nav{width:44px;height:44px}.cap{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.slide img{transition:none}.track{scroll-behavior:auto}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Visita sala e cucina</h1>
+      <p>Otto punti di vista dell'open space arredato. Scorri le foto o tocca un punto sulla piantina.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Luce">
+      <button id="bDay" aria-pressed="true">Giorno</button>
+      <button id="bNight" aria-pressed="false">Sera</button>
+    </div>
+  </header>
+  <div class="main">
+    <div class="stage">
+      <div class="track" id="track"></div>
+      <button class="nav prev" id="prev" aria-label="Punto precedente">‹</button>
+      <button class="nav next" id="next" aria-label="Punto successivo">›</button>
+      <div class="cap" id="cap"></div>
+    </div>
+    <aside>
+      <div>
+        <h2>Dove sei</h2>
+        <svg class="plan" id="plan" viewBox="-30 -30 600 810" role="img" aria-label="Piantina dell'open space con i punti di vista"></svg>
+      </div>
+      <ul class="list" id="list"></ul>
+    </aside>
+  </div>
+  <p class="note" id="note">Foto generate a partire dal modello 3D con le misure della piantina: materiali e luce sono realistici, le misure dei mobili sono indicative.</p>
+</div>
+
+<script>
+{
+const V = [
+  { id: 'cucina', name: 'Dalla cucina', x: 450, y: 40, tx: 200, ty: 741 },
+  { id: 'tavolo', name: 'Verso il tavolo', x: 430, y: 360, tx: 300, ty: 60, dx: 420, dy: 330 },
+  { id: 'divano', name: 'Verso il divano', x: 230, y: 715, tx: 200, ty: 380 },
+  { id: 'tv', name: 'Dal divano verso la TV', x: 165, y: 460, tx: 175, ty: 741 },
+  { id: 'passaggio', name: 'Dal passaggio', x: 455, y: 365, tx: 0, ty: 430, dx: 470, dy: 400 },
+  { id: 'portafinestra', name: 'Dalla portafinestra', x: 40, y: 540, tx: 476, ty: 330 },
+  { id: 'libreria', name: 'Verso la libreria', x: 330, y: 470, tx: 120, ty: 280 },
+  { id: 'angolo', name: "Dall'angolo cucina", x: 450, y: 230, tx: 0, ty: 600 },
+];
+const track = document.getElementById('track'), cap = document.getElementById('cap');
+track.innerHTML = V.map((v, i) => `<div class="slide" data-i="${i}"><img alt="${v.name}, di giorno" src="foto/${v.id}_giorno.jpg" ${i ? 'loading="lazy"' : ''}>` +
+  `<img class="sera" alt="${v.name}, di sera" src="foto/${v.id}_sera.jpg" loading="lazy" onerror="this.remove()"></div>`).join('');
+document.getElementById('list').innerHTML = V.map((v, i) => `<li><button data-i="${i}"><span>${i + 1}</span>${v.name}</button></li>`).join('');
+
+// floor plan (cm, same coordinates as the 3D model)
+const OUT = [[0,0],[509,0],[509,290],[476,290],[476,494],[397,494],[397,741],[0,741]];
+const r = (x, y, w, h, c) => `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>`;
+let s = `<polygon class="room" points="${OUT.map(p => p.join(',')).join(' ')}"/>`;
+s += r(0, 0, 210, 60, 'f') + r(0, 0, 60, 255, 'f');                     // kitchen L
+s += r(0, 279, 154, 10, 'f') + r(154, 209, 10, 80, 'f');                // divider
+s += r(0, 289, 184, 30, 'f') + r(154, 209, 30, 110, 'f');               // bookcase
+s += r(90, 330, 232, 111, 'f') + r(206, 330, 116, 178, 'f');            // sofa
+s += `<circle class="f" cx="206" cy="510" r="120" opacity=".45"/>`;      // rug
+s += `<circle class="oak" cx="150" cy="505" r="30"/>`;                   // coffee table
+s += r(38, 701, 237, 40, 'oak') + r(277, 701, 120, 40, 'f');            // TV unit + columns
+s += r(397, 434, 79, 60, 'oak');                                         // wardrobe
+s += `<circle class="oak" cx="344" cy="121" r="60"/>`;                   // dining table
+for (const [cx, cy] of [[344, 185], [408, 121], [344, 57], [280, 121]]) s += `<circle class="sage" cx="${cx}" cy="${cy}" r="18"/>`;
+s += r(469, 48, 40, 120, 'f');                                           // sideboard
+s += `<text class="lbl" x="250" y="250" text-anchor="middle">Cucina</text><text class="lbl" x="200" y="640" text-anchor="middle">Soggiorno</text>`;
+s += V.map((v, i) => {
+  const a = Math.atan2(v.ty - v.y, v.tx - v.x), L = 150, h = .5;
+  const p1 = [v.x + L * Math.cos(a - h), v.y + L * Math.sin(a - h)], p2 = [v.x + L * Math.cos(a + h), v.y + L * Math.sin(a + h)];
+  return `<g class="dot" data-i="${i}" tabindex="0" role="button" aria-label="${v.name}"><path class="cone" d="M${v.x},${v.y} L${p1} A${L},${L} 0 0 1 ${p2} Z"/><circle cx="${v.dx ?? v.x}" cy="${v.dy ?? v.y}" r="30"/><text x="${v.dx ?? v.x}" y="${v.dy ?? v.y}">${i + 1}</text></g>`;
+}).join('');
+document.getElementById('plan').innerHTML = s;
+
+let cur = 0;
+function show(i, scroll = true) {
+  cur = (i + V.length) % V.length;
+  document.querySelectorAll('.dot').forEach(d => d.classList.toggle('on', +d.dataset.i === cur));
+  document.querySelectorAll('.list button').forEach(b => b.setAttribute('aria-current', +b.dataset.i === cur));
+  cap.innerHTML = `<b>${cur + 1}. ${V[cur].name}</b>`;
+  if (scroll) track.children[cur].scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start' });
+  try { history.replaceState(null, '', '#' + V[cur].id); } catch (e) {}
+}
+document.getElementById('prev').onclick = () => show(cur - 1);
+document.getElementById('next').onclick = () => show(cur + 1);
+document.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
+document.querySelectorAll('.list button').forEach(b => b.onclick = () => show(+b.dataset.i));
+document.querySelectorAll('.dot').forEach(d => { d.onclick = () => show(+d.dataset.i); d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(+d.dataset.i); } }; });
+let t;
+track.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { const i = Math.round(track.scrollLeft / track.clientWidth); if (i !== cur) show(i, false); }, 120); });
+
+const bDay = document.getElementById('bDay'), bNight = document.getElementById('bNight');
+function light(night) { document.body.classList.toggle('sera', night); bDay.setAttribute('aria-pressed', !night); bNight.setAttribute('aria-pressed', night); }
+bDay.onclick = () => light(false); bNight.onclick = () => light(true);
+
+const start = V.findIndex(v => '#' + v.id === location.hash);
+show(start < 0 ? 0 : start, start >= 0);
+}
+</script>
