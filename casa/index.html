@@ -105,7 +105,7 @@ details[open] summary::after{content:" −"}
       <button data-n="day" aria-pressed="true">Giorno</button><button data-n="night" aria-pressed="false">Sera</button>
     </div>
     <p class="hint" id="hintTxt"></p>
-    <p class="hint"><b>Versione 43</b> · luci sopra la TV: applique (A) o veletta a scaletto con faretti (B)</p>
+    <p class="hint"><b>Versione 44</b> · veletta TV (B) a un solo gradino, applique TV libere dal vaso</p>
     <div class="row">
       <button class="btn primary" id="bMeasure" aria-pressed="false">Misura distanza</button>
       <button class="btn" id="bUndo">Annulla ultima</button>
@@ -543,7 +543,7 @@ function buildDecor(W, tvC, c2) {
   for (const [cx, h] of [[38, 12], [45, 8]]) { const cnd = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, h, 16), M.pot); cnd.position.set(cx, 108 + h / 2, W - 12); world.add(cnd); }
   bookStack(52, 108, W - 20, 3); 
   // long high shelf: books and a vase between the hanging plants
-  bookRow(20, 251, W - 19, 8, 1); vase(tvC + 60, 251, W - 11, 16, 5, M.stoneware); bookStack(tvC + 80, 251, W - 19, 2);
+  bookRow(20, 251, W - 19, 8, 1); vase(62, 251, W - 11, 16, 5, M.stoneware); bookStack(tvC + 80, 251, W - 19, 2);
   // oak column: more books, a vase and a basket
   bookRow(c2 + 4, 202 + 2.5, W - 22, 7, 4); vase(c2 + 45, 202 + 2.5, W - 18, 14, 4, M.ceramic);
   pottedPlant(c2 + 42, 158 + 2.5, W - 18, .7); box(40, 18, 30, M.rugBorder, c2 + 10, 2.5, W - 34, { r: 2, seg: 2 });
@@ -2194,7 +2194,7 @@ function worldNight(on) {
 
 // ---------- TV wall alternatives (living room, wall y = 741, x 0 door-window side .. 397 corner). "Attuale" stays the main one;
 // Sangiacomo Day System, Olivieri Dresscode, Olivieri Dress Code Living as seen in the shop photos, tall pieces toward the corner.
-// lights over the TV: A = two plaster up-lights, B = two-step plasterboard bulkhead with recessed spots (works with every TV unit)
+// lights over the TV: A = two plaster up-lights, B = plasterboard bulkhead with recessed spots (works with every TV unit)
 let tvLight = 'A'; const TLG = { A: [], B: [] };
 function lightPart(k, fn) { const saved = world, g = new THREE.Group(); world = g; try { fn(); } finally { world = saved; } saved.add(g); g.visible = tvLight === k; TLG[k].push(g); }
 function setTVLight(k, quiet) { tvLight = k === 'B' ? 'B' : 'A'; for (const kk in TLG) for (const g of TLG[kk]) g.visible = kk === tvLight; if (!quiet) markDirty(); }
@@ -2211,9 +2211,9 @@ function veloSpot(x, z, y, wallZ) { // recessed spot in the bulkhead + a soft co
   const n0 = NIGHT.show.length; recessedSpot(x, z, y); for (const m of NIGHT.show.splice(n0)) { m.visible = night; MOOD.push(m); }
   ambWash(x, y - 65, wallZ, 0, -1, 56, 130, .42);
 }
-function velo(wallZ) { // two-step bulkhead along the whole TV wall: upper step 60 deep down to 265, lower step 30 deep down to 250
+function velo(wallZ) { // single-step bulkhead along the whole TV wall: 30 deep, down to 250
   const W = TVW;
-  box(397, 25, 60, M.ceil, 0, 265, W - 60, { cast: false }); box(397, 15, 30, M.ceil, 0, 250, W - 30, { cast: false });
+  box(397, 40, 30, M.ceil, 0, 250, W - 30, { cast: false });
   for (const x of [40, 119, 199, 278, 357]) veloSpot(x, W - 15, 250, wallZ);
 }
 const TVG = {}, TVB = {}; let tvAlt = 'attuale';
@@ -2687,7 +2687,7 @@ function frame(now) {
   tvs.querySelectorAll('button').forEach(b => b.onclick = () => pickTV(b.dataset.t));
   window.__tv = pickTV;
   const tls = document.getElementById('tvlSeg'), tlh = document.getElementById('tvlHint');
-  const TLH = { A: 'A · due applique in gesso sopra la TV, luce verso il soffitto.', B: 'B · veletta in cartongesso a due gradini (fondo a 265 e 250 cm, profonda 60 e 30 cm) con 5 faretti a incasso sulla parete TV.' };
+  const TLH = { A: 'A · due applique in gesso sopra la TV, luce verso il soffitto.', B: 'B · veletta in cartongesso, profonda 30 cm, fondo a 250 cm, con 5 faretti a incasso sulla parete TV.' };
   const pickTVL = k => { tls.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === k)); setTVLight(k); tlh.textContent = TLH[tvLight]; };
   tls.querySelectorAll('button').forEach(b => b.onclick = () => pickTVL(b.dataset.v));
   window.__tvl = pickTVL;
