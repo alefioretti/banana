@@ -14,6 +14,7 @@ const PK=(process.env.THREE_DIR || require('path').join(__dirname, 'node_modules
   const T = process.argv[3]; require('fs').mkdirSync(T,{recursive:true});
   await pg.screenshot({ path: `${T}/panel.png` });
   await pg.addStyleTag({ content: '#panel,#dpad,#toast{display:none!important}' });
+  if (process.env.TVL) await pg.evaluate(v => window.__tvl(v), process.env.TVL);
   for (const n of [false, true]) { await pg.evaluate(v=>window.__night(v), n);
     for (const k of ['attuale','living','living2']) { await pg.evaluate(k=>window.__tv(k), k);
       for (const v of (n ? ['tv'] : ['tv','divano','libreria','passaggio'])) { await pg.evaluate(id => window.__view(id), v); await pg.waitForTimeout(1800); await pg.screenshot({ path: `${T}/${k}_${v}${n?'_n':''}.png` }); } } }

@@ -105,7 +105,7 @@ details[open] summary::after{content:" −"}
       <button data-n="day" aria-pressed="true">Giorno</button><button data-n="night" aria-pressed="false">Sera</button>
     </div>
     <p class="hint" id="hintTxt"></p>
-    <p class="hint"><b>Versione 42</b> · parcheggio dietro casa al posto degli alberi grigi</p>
+    <p class="hint"><b>Versione 43</b> · luci sopra la TV: applique (A) o veletta a scaletto con faretti (B)</p>
     <div class="row">
       <button class="btn primary" id="bMeasure" aria-pressed="false">Misura distanza</button>
       <button class="btn" id="bUndo">Annulla ultima</button>
@@ -126,6 +126,10 @@ details[open] summary::after{content:" −"}
         <button data-t="attuale" aria-pressed="true">Attuale</button><button data-t="living" aria-pressed="false">Dress Code Living</button><button data-t="living2" aria-pressed="false" style="grid-column:span 2">Living + nicchie</button>
       </div>
       <p class="hint" id="tvHint" style="margin-top:6px">Allestimento attuale (principale).</p>
+      <div class="seg" role="group" aria-label="Luci sopra la TV" id="tvlSeg" style="margin-top:6px">
+        <button data-v="A" aria-pressed="true">Luci TV A · applique</button><button data-v="B" aria-pressed="false">Luci TV B · veletta</button>
+      </div>
+      <p class="hint" id="tvlHint" style="margin-top:6px">A · due applique in gesso sopra la TV, luce verso il soffitto.</p>
       <div class="seg" role="group" aria-label="Libreria" id="libSeg" style="margin-top:6px">
         <button data-l="attuale" aria-pressed="true">Libreria attuale</button><button data-l="airport" aria-pressed="false">Cattelan Airport</button>
       </div>
@@ -552,8 +556,9 @@ function buildDecor(W, tvC, c2) {
 function buildTVWall() {
   const W = 741, o = { r: .5, seg: 2 };
   // two tall columns in the corner: beige with an open niche (corner), oak with shelves
-  const c1 = 397 - 60, c2 = 397 - 120, d = 40, hC = 260;
-  box(60, 75, d, M.ante, c1, 0, W - d, o); box(60, 40, d, M.ante, c1, 105, W - d, o); box(60, hC - 145, d, M.ante, c1, 145, W - d, o);
+  const c1 = 397 - 60, c2 = 397 - 120, d = 40;
+  const cols = hC => {
+    box(60, 75, d, M.ante, c1, 0, W - d, o); box(60, 40, d, M.ante, c1, 105, W - d, o); box(60, hC - 145, d, M.ante, c1, 145, W - d, o);
   box(60, 30, 2, M.oak, c1, 75, W - 2, { cast: false }); box(60, 2, d, M.ante, c1, 75, W - d, { cast: false });
   box(2, 30, d, M.ante, c1, 75, W - d, { cast: false }); box(2, 30, d, M.ante, c1 + 58, 75, W - d, { cast: false });
   for (const h of [37, 125, 200]) box(.4, .6, .4, M.seam, c1 + 1, h, W - d - .3, { cast: false });
@@ -564,6 +569,8 @@ function buildTVWall() {
   box(30, 40, 2, M.black, c2 + 15, 160.5, W - 14, { cast: false }); box(26, 36, .5, M.art[0], c2 + 17, 162.5, W - 14.6, { cast: false }); // frame on a shelf
   for (let i = 0; i < 5; i++) box(3, 20 + (i % 3) * 3, 16, M.books[i], c2 + 6 + i * 3.4, 105 + 2.5, W - 22);
   blockers.push({ x0: c2, x1: 397, z0: W - d, z1: W });
+  };
+  lightPart('A', () => cols(260)); lightPart('B', () => cols(250));
   // floating TV unit in oak, with a beige open cube at the west end
   const u0 = 38, u1 = c2 - 2, ud = 40, uy = 25, uh = 40;
   box(u1 - u0 - 45, uh, ud, M.oak, u0 + 45, uy, W - ud, { ...o, block: true });
@@ -585,11 +592,15 @@ function buildTVWall() {
   box(36, 2.5, 14, M.oak, tvC - 58, 186, W - 14); frame(12, 16, tvC - 55, 188.5, 2); frame(12, 16, tvC - 38, 188.5, 3);
   buildDecor(W, tvC, c2);
   // long high shelf with hanging plants, and shelves with books toward the door-window wall
+  lightPart('A', () => {
   box(210, 3, 22, M.oak, 5, 248, W - 22);
   for (const px of [tvC - 10, tvC + 25]) {
     const pot = new THREE.Mesh(new THREE.CylinderGeometry(7, 6, 12, 20), M.pot); pot.position.set(px, 257, W - 11); world.add(pot);
     for (let i = 0; i < 9; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(3 + (i % 3), 8, 6), M.plant); l.position.set(px + Math.sin(i * 2.1) * 6, 248 - i * 4.5, W - 9 - (i % 2) * 3); world.add(l); }
   }
+    for (const dx of [-60, 60]) appliqueUp(tvC + dx, 265, W);
+  });
+  lightPart('B', () => velo(W - 1));
   // shelves 30 cm away from the door-window wall, longest at the top, shorter going down (the TV starts at x 102)
   for (const [y, len] of [[212, 95], [150, 65], [105, 50]]) box(len, 3, 24, M.oak, 30, y, W - 24);
   for (let i = 0; i < 10; i++) box(3.2, 22 + (i % 4) * 3, 17, M.books[i % 6], 40 + i * 3.6, 153, W - 21);
@@ -1395,6 +1406,10 @@ const ML = {
   on: new THREE.MeshBasicMaterial({ color: 0xfff0d8, toneMapped: false })
 };
 function washTex(kind) { const [c, g] = canvas(256);
+  if (kind === 'up') { const gr = g.createRadialGradient(128, 250, 2, 128, 250, 256);
+      gr.addColorStop(0, 'rgba(255,214,160,.95)'); gr.addColorStop(.35, 'rgba(255,205,150,.45)'); gr.addColorStop(1, 'rgba(255,200,140,0)');
+      g.beginPath(); g.moveTo(128, 256); g.lineTo(0, 0); g.lineTo(256, 0); g.closePath(); g.clip(); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+      const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; }
   if (kind === 'updown') for (const up of [1, -1]) { const gr = g.createRadialGradient(128, 128, 2, 128, 128 - up * 10, 128);
       gr.addColorStop(0, 'rgba(255,214,160,.95)'); gr.addColorStop(.35, 'rgba(255,205,150,.45)'); gr.addColorStop(1, 'rgba(255,200,140,0)');
       g.save(); g.beginPath(); g.moveTo(128, 128); g.lineTo(128 - 70, up > 0 ? 0 : 256); g.lineTo(128 + 70, up > 0 ? 0 : 256); g.closePath(); g.clip(); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); g.restore(); }
@@ -2179,6 +2194,28 @@ function worldNight(on) {
 
 // ---------- TV wall alternatives (living room, wall y = 741, x 0 door-window side .. 397 corner). "Attuale" stays the main one;
 // Sangiacomo Day System, Olivieri Dresscode, Olivieri Dress Code Living as seen in the shop photos, tall pieces toward the corner.
+// lights over the TV: A = two plaster up-lights, B = two-step plasterboard bulkhead with recessed spots (works with every TV unit)
+let tvLight = 'A'; const TLG = { A: [], B: [] };
+function lightPart(k, fn) { const saved = world, g = new THREE.Group(); world = g; try { fn(); } finally { world = saved; } saved.add(g); g.visible = tvLight === k; TLG[k].push(g); }
+function setTVLight(k, quiet) { tvLight = k === 'B' ? 'B' : 'A'; for (const kk in TLG) for (const g of TLG[kk]) g.visible = kk === tvLight; if (!quiet) markDirty(); }
+function appliqueUp(x, y, z) { // plaster wall light on the TV wall (wall face z, room toward -z), light only toward the ceiling
+  const g = new THREE.Group(); g.position.set(x, y, z - 7); world.add(g);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 13, 32), ML.plaster); body.castShadow = true; g.add(body);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(5, 9, 6), ML.plaster); back.position.set(0, 0, 5); g.add(back);
+  const d = new THREE.Mesh(new THREE.CircleGeometry(5.2, 28), ML.on); d.rotation.x = -Math.PI / 2; d.position.y = 6.55; d.visible = night; g.add(d); MOOD.push(d);
+  const top = y + 6.5, hh = H - top;
+  const w = wash('up', x, top + hh / 2, z - .9, 0, -1, 90, hh, .9); NIGHT.show.pop(); MOOD.push(w); w.visible = night;
+  glowPlane(x, H - .4, z - 35, 140, 100, Math.PI / 2, 0, .6);
+}
+function veloSpot(x, z, y, wallZ) { // recessed spot in the bulkhead + a soft cone of light on the wall below
+  const n0 = NIGHT.show.length; recessedSpot(x, z, y); for (const m of NIGHT.show.splice(n0)) { m.visible = night; MOOD.push(m); }
+  ambWash(x, y - 65, wallZ, 0, -1, 56, 130, .42);
+}
+function velo(wallZ) { // two-step bulkhead along the whole TV wall: upper step 60 deep down to 265, lower step 30 deep down to 250
+  const W = TVW;
+  box(397, 25, 60, M.ceil, 0, 265, W - 60, { cast: false }); box(397, 15, 30, M.ceil, 0, 250, W - 30, { cast: false });
+  for (const x of [40, 119, 199, 278, 357]) veloSpot(x, W - 15, 250, wallZ);
+}
 const TVG = {}, TVB = {}; let tvAlt = 'attuale';
 function inGroup(key, fn) { // build into its own group (box() & co. add to `world`), keep its walking blockers apart
   const saved = world, g = new THREE.Group(), b0 = blockers.length; world = g;
@@ -2232,13 +2269,13 @@ function tvMats() {
 const uvb = (w, h, d, mat, x, y, z, o = {}) => { const m = box(w, h, d, mat, x, y, z, o); m.geometry.dispose(); m.geometry = uvBox(w, h, d, 1, 1); return m; }; // texture in cm
 const TVW = 741;
 function tvSet(cx, y, w = 145, h = 83) { box(w, h, 3, M.blackGlass, cx - w / 2, y, TVW - 5.5, { cast: false }); box(w + 2, h + 2, 1.5, M.black, cx - w / 2 - 1, y - 1, TVW - 4, { cast: false }); }
-function livingNiches(W, spans) { // open niches 40 wide x 28 deep x 260 high in matt linen like the floating unit, 4 linen shelves, warm LED under the top
+function livingNiches(W, spans, Hn = 260) { // open niches 40 wide x 28 deep x 260 high in matt linen like the floating unit, 4 linen shelves, warm LED under the top
   if (!MTV.glassShelf) Object.assign(MTV, {
     glassShelf: new THREE.MeshPhysicalMaterial({ color: 0xdce8e4, roughness: .05, transparent: true, opacity: .42, depthWrite: false, envMapIntensity: ENV * 1.3 }),
     glassEdge: new THREE.MeshStandardMaterial({ color: 0x9fc2b8, roughness: .1, transparent: true, opacity: .8 }),
     clearGlass: new THREE.MeshPhysicalMaterial({ color: 0xf2f6f5, roughness: .03, transparent: true, opacity: .3, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: ENV * 1.5 })
   });
-  const D = 28, Hn = 260;
+  const D = 28;
   spans.forEach(([a, b], i) => {
     box(b - a, Hn, 1.5, MTV.lino, a, 0, W - 1.5, { cast: false });                           // linen back
     for (const sx of [a, b - 2]) box(2, Hn, D, MTV.lino, sx, 0, W - D);                     // linen sides
@@ -2266,13 +2303,17 @@ function livingNiches(W, spans) { // open niches 40 wide x 28 deep x 260 high in
 function tvLiving(niches = false) { // 380 x 46 x 260: full-height oak boiserie with two vertical LED cuts, floating white linen-matt unit
   const W = TVW, x0 = 17, x1 = 397, L1 = 93, L2 = 321;
   const pa = niches ? 57 : x0, pb = niches ? 357 : x1;   // with niches the outer panels stop where the white unit ends
-  for (const [a, b] of [[pa, L1 - 1.5], [L1 + 1.5, L2 - 1.5], [L2 + 1.5, pb]]) uvb(b - a, 260, 4, MTV.boiserie, a, 0, W - 4, { cast: false });
-  if (niches) livingNiches(W, [[x0, 57], [357, x1]]);
-  for (const lx of [L1, L2]) {
-    box(3, 260, 1, MTV.led, lx - 1.5, 0, W - 3.5, { cast: false });
-    for (const s of [-1, 1]) { const g = new THREE.Mesh(new THREE.PlaneGeometry(40, 250), MTV.ledGlow); g.position.set(lx + s * 12, 130, W - 4.2); g.scale.x = .6; world.add(g); }
-  }
   const cx = (x0 + x1) / 2, uw = 300, ux = cx - uw / 2;
+  const shell = hB => { // boiserie, LED cuts and niches: 260 high, or 250 under the bulkhead (B)
+    for (const [a, b] of [[pa, L1 - 1.5], [L1 + 1.5, L2 - 1.5], [L2 + 1.5, pb]]) uvb(b - a, hB, 4, MTV.boiserie, a, 0, W - 4, { cast: false });
+    if (niches) livingNiches(W, [[x0, 57], [357, x1]], hB);
+    for (const lx of [L1, L2]) {
+      box(3, hB, 1, MTV.led, lx - 1.5, 0, W - 3.5, { cast: false });
+      for (const s of [-1, 1]) { const g = new THREE.Mesh(new THREE.PlaneGeometry(40, hB - 10), MTV.ledGlow); g.position.set(lx + s * 12, hB / 2, W - 4.2); g.scale.x = .6; world.add(g); }
+    }
+  };
+  lightPart('A', () => { shell(260); for (const dx of [-60, 60]) appliqueUp(cx + dx, 235, W - 4); });
+  lightPart('B', () => { shell(250); velo(W - 4.6); });
   box(uw, 36, 46, MTV.lino, ux, 18, W - 46, { r: .6, seg: 2, block: true });
   ambStrip(uw - 6, .5, 1.2, ux + 3, 17.4, W - 41);                                   // mood LED under the unit (evening)
   glowPlane(cx, .4, W - 36, uw + 30, 90, -Math.PI / 2, 0, .5); ambWash(cx, 9, W - 4.6, 0, -1, uw, 18, .4);
@@ -2327,6 +2368,7 @@ function libAirport() {
 
 function buildTVAll() {
   tvMats();
+  TLG.A.length = 0; TLG.B.length = 0;
   inGroup('attuale', buildTVWall); inGroup('living', () => tvLiving(false)); inGroup('living2', () => tvLiving(true));
   setTV(tvAlt, true);
 }
@@ -2644,6 +2686,11 @@ function frame(now) {
   const pickTV = k => { tvs.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.t === k)); setTV(k); tvh.textContent = TVH[tvAlt]; };
   tvs.querySelectorAll('button').forEach(b => b.onclick = () => pickTV(b.dataset.t));
   window.__tv = pickTV;
+  const tls = document.getElementById('tvlSeg'), tlh = document.getElementById('tvlHint');
+  const TLH = { A: 'A · due applique in gesso sopra la TV, luce verso il soffitto.', B: 'B · veletta in cartongesso a due gradini (fondo a 265 e 250 cm, profonda 60 e 30 cm) con 5 faretti a incasso sulla parete TV.' };
+  const pickTVL = k => { tls.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === k)); setTVLight(k); tlh.textContent = TLH[tvLight]; };
+  tls.querySelectorAll('button').forEach(b => b.onclick = () => pickTVL(b.dataset.v));
+  window.__tvl = pickTVL;
   const lbs = document.getElementById('libSeg'), lbh = document.getElementById('libHint');
   const LBH = { attuale: 'Libreria con ripiani curvi (principale).', airport: 'Cattelan Italia Airport · legno brushed bronze, montanti bronzo · 285 × 35 × 240 cm, ad angolo: 150 cm sulla parete divisoria + 100 cm sulla parete del finestrone' };
   const pickLib = k => { lbs.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.l === k)); setLib(k); lbh.textContent = LBH[libAlt]; };
